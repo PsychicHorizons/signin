@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html manifest="offline.appcache" lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sign in">
+<title>Event sign-in</title>
+<style>
+body{margin:0;background:#1d4e5f;font:20px/1.4 "Avenir Next",sans-serif;color:#15262d}
+main{max-width:640px;margin:24px auto;background:#fff;padding:28px 32px;border-radius:6px;border-top:10px solid #f2b134}
+h1{margin:0 0 16px;font-size:34px}p{margin:0 0 14px}
+p label{display:block}
+input[type=text],input[type=email],input[type=tel]{-webkit-appearance:none;box-sizing:border-box;width:100%;font:inherit;padding:12px;border:2px solid #9ab0b8;border-radius:4px}
+fieldset{border:0;padding:0;margin:0 0 16px;overflow:hidden}legend{padding:0;margin-bottom:6px}
+fieldset label{float:left;width:48%;margin-right:2%}
+fieldset input{position:absolute;opacity:0}
+fieldset span{display:block;text-align:center;padding:12px;border:2px solid #9ab0b8;border-radius:4px}
+input:checked+span{background:#1d4e5f;border-color:#1d4e5f;color:#fff}
+button{font:inherit;padding:14px;border:0;border-radius:4px;background:#f2b134;color:#15262d;width:100%}
+#msg{min-height:28px;font-weight:600}
+#staffBtn{display:block;width:auto;margin:0 auto 20px;background:none;color:#cfe0e6;font-size:16px}
+#staff{display:none}#staff button{margin-bottom:12px}
+</style></head><body>
+<main><h1>Welcome! Please sign in</h1><form id="f">
+<p><label for="first">First name</label><input id="first" type="text" required autocomplete="off"></p><p><label for="last">Last name</label><input id="last" type="text" required autocomplete="off"></p><p><label for="email">Email</label><input id="email" type="email" required autocapitalize="off" autocorrect="off" autocomplete="off"></p><p><label for="phone">Phone</label><input id="phone" type="tel" required autocomplete="off"></p><fieldset><legend>Is this your first time visiting?</legend><label><input type="radio" name="visit" value="Yes" required><span>Yes</span></label><label><input type="radio" name="visit" value="No"><span>No</span></label></fieldset><fieldset><legend>Are you a student?</legend><label><input type="radio" name="student" value="Yes" required><span>Yes</span></label><label><input type="radio" name="student" value="No"><span>No</span></label></fieldset><fieldset><legend>Interested in becoming a student?</legend><label><input type="radio" name="interest" value="Yes" required><span>Yes</span></label><label><input type="radio" name="interest" value="No"><span>No</span></label></fieldset>
+<button type="submit">Sign in</button><p id="msg"></p></form></main>
+<main id="staff"><p id="count"></p><button id="send">Email the registrations</button><button id="clear">Delete all registrations</button><button id="close">Close</button></main>
+<button id="staffBtn">Staff</button>
+<script>
+var KEY='registrations', TO='', PIN='2468';
+var ids=['first','last','email','phone'], radios=['visit','student','interest'];
+function $(i){return document.getElementById(i)}
+function load(){return JSON.parse(localStorage.getItem(KEY)||'[]')}
+function cell(v){v=String(v);if(/^[=@\-]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'}
+function count(){$('count').textContent=load().length+' saved on this iPad'}
+$('f').onsubmit=function(e){
+  e.preventDefault();
+  var row=[new Date().toLocaleString()],i,c;
+  for(i=0;i<ids.length;i++){c=$(ids[i]).value.trim();if(!c){$('msg').textContent='Please fill in every field.';return}row.push(c)}
+  if(!/^\S+@\S+\.\S+$/.test(row[3])){$('msg').textContent='Please check your email address.';return}
+  for(i=0;i<radios.length;i++){c=document.querySelector('input[name='+radios[i]+']:checked');if(!c){$('msg').textContent='Please answer each yes or no question.';return}row.push(c.value)}
+  try{var all=load();all.push(row);localStorage.setItem(KEY,JSON.stringify(all))}
+  catch(x){$('msg').textContent='Not saved. Please tell a staff member.';return}
+  this.reset();document.activeElement.blur();window.scrollTo(0,0);count();
+  $('msg').textContent='Thank you, '+row[1]+'. You are signed in.';
+  setTimeout(function(){$('msg').textContent=''},5000);
+};
+$('staffBtn').onclick=function(){if(prompt('Staff PIN')===PIN){count();$('staff').style.display='block'}};
+$('close').onclick=function(){$('staff').style.display='none'};
+$('send').onclick=function(){
+  var rows=[['Time','First Name','Last Name','Email','Phone','First Time Visit','Student','Interested']].concat(load());
+  var csv=rows.map(function(r){return r.map(cell).join(',')}).join('\r\n');
+  location.href='mailto:'+TO+'?subject='+encodeURIComponent('Event registrations')+'&body='+encodeURIComponent(csv);
+};
+$('clear').onclick=function(){if(confirm('Delete all registrations? Make sure the email arrived first.')){localStorage.removeItem(KEY);count()}};
+</script></body></html>
