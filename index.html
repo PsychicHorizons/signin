@@ -18,12 +18,12 @@ input:checked+span{background:#1d4e5f;border-color:#1d4e5f;color:#fff}
 button{font:inherit;padding:14px;border:0;border-radius:4px;background:#f2b134;color:#15262d;width:100%}
 #msg{min-height:28px;font-weight:600}
 #staffBtn{display:block;width:auto;margin:0 auto 20px;background:none;color:#cfe0e6;font-size:16px}
-#staff{display:none}#staff button{margin-bottom:12px}
+#staff{display:none}#list div{padding:10px 0;border-bottom:1px solid #9ab0b8;font-size:17px;word-wrap:break-word;white-space:pre-line}#list{margin-bottom:16px}#staff button{margin-bottom:12px}
 </style></head><body>
 <main><h1>Welcome! Please sign in</h1><form id="f">
 <p><label for="first">First name</label><input id="first" type="text" required autocomplete="off"></p><p><label for="last">Last name</label><input id="last" type="text" required autocomplete="off"></p><p><label for="email">Email</label><input id="email" type="email" required autocapitalize="off" autocorrect="off" autocomplete="off"></p><p><label for="phone">Phone</label><input id="phone" type="tel" required autocomplete="off"></p><fieldset><legend>Is this your first time visiting?</legend><label><input type="radio" name="visit" value="Yes" required><span>Yes</span></label><label><input type="radio" name="visit" value="No"><span>No</span></label></fieldset><fieldset><legend>Are you a student?</legend><label><input type="radio" name="student" value="Yes" required><span>Yes</span></label><label><input type="radio" name="student" value="No"><span>No</span></label></fieldset><fieldset><legend>Interested in becoming a student?</legend><label><input type="radio" name="interest" value="Yes" required><span>Yes</span></label><label><input type="radio" name="interest" value="No"><span>No</span></label></fieldset>
 <button type="submit">Sign in</button><p id="msg"></p></form></main>
-<main id="staff"><p id="count"></p><button id="send">Email the registrations</button><button id="clear">Delete all registrations</button><button id="close">Close</button></main>
+<main id="staff"><p id="count"></p><div id="list"></div><button id="send">Email the registrations</button><button id="clear">Delete all registrations</button><button id="close">Close</button></main>
 <button id="staffBtn">Staff</button>
 <script>
 var KEY='registrations', TO='', PIN='2468';
@@ -31,7 +31,14 @@ var ids=['first','last','email','phone'], radios=['visit','student','interest'];
 function $(i){return document.getElementById(i)}
 function load(){return JSON.parse(localStorage.getItem(KEY)||'[]')}
 function cell(v){v=String(v);if(/^[=@\-]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'}
-function count(){$('count').textContent=load().length+' saved on this iPad'}
+function count(){
+  var all=load();$('count').textContent=all.length+' saved on this iPad';$('list').textContent='';
+  all.forEach(function(r,i){
+    var d=document.createElement('div');
+    d.textContent=(i+1)+'. '+r[1]+' '+r[2]+'\n'+r[3]+', '+r[4]+'\nFirst visit: '+r[5]+', Student: '+r[6]+', Interested: '+r[7]+'\n'+r[0];
+    $('list').appendChild(d);
+  });
+}
 $('f').onsubmit=function(e){
   e.preventDefault();
   var row=[new Date().toLocaleString()],i,c;
@@ -44,7 +51,7 @@ $('f').onsubmit=function(e){
   $('msg').textContent='Thank you, '+row[1]+'. You are signed in.';
   setTimeout(function(){$('msg').textContent=''},5000);
 };
-$('staffBtn').onclick=function(){if(prompt('Staff PIN')===PIN){count();$('staff').style.display='block'}};
+$('staffBtn').onclick=function(){if(prompt('Staff PIN')===PIN){count();$('staff').style.display='block';$('staff').scrollIntoView()}};
 $('close').onclick=function(){$('staff').style.display='none'};
 $('send').onclick=function(){
   var rows=[['Time','First Name','Last Name','Email','Phone','First Time Visit','Student','Interested']].concat(load());
